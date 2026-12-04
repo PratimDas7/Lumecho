@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Lumecho</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20256%20256%22%20width%3D%22256%22%20height%3D%22256%22%20role%3D%22img%22%20aria-label%3D%22Lumecho%20logo%22%3E%20%3Crect%20width%3D%22256%22%20height%3D%22256%22%20rx%3D%2256%22%20fill%3D%22%230b2239%22/%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%231D9E75%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%3E%20%3Cpath%20d%3D%22M96.8%20110A36%2036%200%200%200%2096.8%20146%22/%3E%20%3Cpath%20d%3D%22M76%2098A60%2060%200%200%200%2076%20158%22/%3E%20%3Cpath%20d%3D%22M55.3%2086A84%2084%200%200%200%2055.3%20170%22/%3E%20%3C/g%3E%20%3Cg%20stroke%3D%22%23ffb347%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%3E%20%3Cline%20x1%3D%22162%22%20y1%3D%22128%22%20x2%3D%22226%22%20y2%3D%22128%22/%3E%20%3Cline%20x1%3D%22158%22%20y1%3D%22112%22%20x2%3D%22206%22%20y2%3D%2286%22/%3E%20%3Cline%20x1%3D%22158%22%20y1%3D%22144%22%20x2%3D%22206%22%20y2%3D%22170%22/%3E%20%3C/g%3E%20%3Ccircle%20cx%3D%22128%22%20cy%3D%22128%22%20r%3D%2214%22%20fill%3D%22%23ffffff%22/%3E%20%3C/svg%3E">
+<style>
+:root{--bg:#f1f3f4;--card:#fff;--ink:#202124;--dim:#5f6368;--line:#dadce0;--pri:#1a73e8;--priBg:#e8f0fe}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Roboto,-apple-system,"Segoe UI",system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top))}
+.bar b{font-size:20px;font-weight:500;letter-spacing:.2px}
+.bar span{color:var(--dim);font-size:13px;margin-left:auto}
+main{max-width:560px;margin:0 auto;padding:12px}
+.card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+.card h2{font-size:16px;font-weight:500;margin:0 0 10px}
+.big{font-size:60px;font-weight:400;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.status{text-align:center;color:var(--dim);font-size:14px;min-height:21px}
+.note{font-size:13px;color:var(--dim);margin:8px 0 0}
+canvas{width:100%;height:210px;display:block;background:#f8f9fa;border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--line);background:#fff;color:var(--pri);font:500 15px Roboto,-apple-system,system-ui,sans-serif;cursor:pointer}
+.btn.f{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5}
+select,input[type=text],input[type=file]{min-height:44px;border:1px solid #bdc1c6;border-radius:8px;padding:0 12px;font:15px Roboto,-apple-system,system-ui,sans-serif;background:#fff;color:var(--ink);max-width:100%}
+input[type=text]{width:100%}
+input[type=file]{padding:9px 12px;width:100%}
+label{display:flex;gap:8px;align-items:center;color:var(--dim);font-size:14px}
+input[type=range]{accent-color:var(--pri)}
+.vw{position:relative;border-radius:8px;overflow:hidden;background:#202124}
+.vw video{width:100%;display:block;max-height:240px;object-fit:cover}
+.roi{position:absolute;left:35%;top:35%;width:30%;height:30%;border:2px dashed #fff;border-radius:4px}
+#lout{font-size:26px;font-weight:500;color:var(--pri);min-height:34px;margin-top:10px;word-break:break-word}
+details{margin-top:4px}summary{cursor:pointer;font-weight:500;padding:6px 0}
+details p{margin:6px 0;color:var(--dim);font-size:14px}
+.warn{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:12px;margin-bottom:12px;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 0 10px;color:var(--dim);font:500 12px Roboto,-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button .pill{width:64px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+nav button.on{color:var(--pri)}nav button.on .pill{background:var(--priBg)}
+[hidden]{display:none!important}
+#lov{display:none;position:fixed;inset:0;z-index:99;background:#000}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #8ab4f8;outline-offset:2px}
+</style></head><body>
+<header class="bar"><svg viewBox="0 0 256 256" width="32" height="32" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#0b2239"/>
+<g fill="none" stroke="#1D9E75" stroke-width="10" stroke-linecap="round">
+<path d="M96.8 110A36 36 0 0 0 96.8 146"/>
+<path d="M76 98A60 60 0 0 0 76 158"/>
+<path d="M55.3 86A84 84 0 0 0 55.3 170"/>
+</g>
+<g stroke="#ffb347" stroke-width="10" stroke-linecap="round">
+<line x1="162" y1="128" x2="226" y2="128"/>
+<line x1="158" y1="112" x2="206" y2="86"/>
+<line x1="158" y1="144" x2="206" y2="170"/>
+</g>
+<circle cx="128" cy="128" r="14" fill="#ffffff"/>
+</svg><b>Lumecho</b><span>See with sound. Talk with light.</span></header>
+<main>
+<div class="warn" id="warn" hidden><b>Open the https link.</b> The microphone and camera only work on a secure page, such as your GitHub Pages link, in Chrome.</div>
+<section id="s-sonar">
+<div class="card"><h2>Distance</h2><div class="big" id="dist">–</div><div class="status" id="cm" style="font-size:18px;color:#202124;min-height:26px"></div><div class="status" id="msg">Press Start and allow the microphone.</div></div>
+<div class="card"><h2>Echo graph</h2><canvas id="cv"></canvas><div class="note">The tall peak is the echo. Its position on the bottom scale is the distance. The grey strip on the left is too close to measure.</div></div>
+<div class="card"><button class="btn f w" id="go">Start</button>
+<div class="row"><button class="btn" id="zero">Ignore still objects</button></div>
+<div class="note">Ignore still objects: tap it while nothing moves, then wave your hand in front of the phone. Walls and furniture disappear and only the moving thing shows. Tap again to go back.</div>
+<div class="row"><select id="rng" aria-label="Range"><option value="2">Range 2 m</option><option value="3">Range 3 m</option><option value="5" selected>Range 5 m</option><option value="8">Range 8 m</option><option value="10">Range 10 m</option></select><select id="sens" aria-label="Sensitivity"><option value="0.004">Sensitivity: normal</option><option value="0.0015">Sensitivity: high</option><option value="0.01">Sensitivity: low</option></select></div>
+<div class="row"><select id="band" aria-label="Sound type"><option value="u">Inaudible sound (17-20 kHz)</option><option value="a">Audible test (2-6 kHz)</option></select><label>Volume <input id="vol" type="range" min="0.2" max="1" step="0.05" value="0.8"></label></div>
+<div class="note">Point the bottom of the phone at a wall. Remove the case and headphones. If nothing shows, try the audible test or high sensitivity.</div></div>
+<div class="card"><h2>What it measures</h2><details open><summary>From where, to where, and how far</summary>
+<p><b>From:</b> the phone itself, at the speaker and microphone on the bottom edge.</p>
+<p><b>To:</b> the nearest hard, flat thing in front, such as a wall, door, cupboard or a person.</p>
+<p><b>Range:</b> from 0.25 m up to the range you pick (2 to 10 m). It works best between 0.5 m and 5 m.</p>
+<p><b>Accuracy:</b> the sound can tell apart distances about 6 cm apart, so expect an error of a few cm up to about 10 cm. Check it with a tape measure.</p>
+<p><b>Why not much farther?</b> The echo gets much weaker as the distance grows, phone speakers are small and quiet at high pitch, and noise hides weak echoes. Soft things like curtains and clothes absorb the sound. Raising the volume and choosing high sensitivity helps at long range.</p>
+<p><b>Why not closer than 0.25 m?</b> The echo arrives so fast that it mixes with the direct sound from the speaker.</p></details></div>
+</section>
+<section id="s-light" hidden>
+<div class="card"><h2>Send a message</h2>
+<input type="text" id="ltext" maxlength="40" placeholder="Short message (max 40 letters)" aria-label="Message">
+<div class="row"><select id="lmeth" aria-label="Send with"><option value="screen">Send with screen</option><option value="torch">Send with torch</option><option value="both">Screen + torch</option></select>
+<select id="lspd" aria-label="Speed"><option value="200">Slow (5 bps)</option><option value="133" selected>Normal (7.5 bps)</option><option value="100">Fast (10 bps)</option></select></div>
+<div class="row"><button class="btn f w" id="lsend">Send by light</button></div>
+<div id="lsendmsg" class="note">Use the same speed on both phones and turn the screen brightness to maximum.</div>
+<details><summary>Options and how each one works</summary>
+<p><b>Screen:</b> the whole screen flashes white (1) and black (0). Works on every phone, best at 10 to 30 cm.</p>
+<p><b>Torch:</b> the flashlight blinks. It is brighter and reads from farther away and in daylight. Needs Android Chrome and a rear camera, and works best at Slow speed on both phones.</p>
+<p><b>Screen + torch:</b> both flash together for the strongest signal.</p>
+<p><b>Live receive:</b> the other phone points its camera at the light and decodes it as it happens.</p>
+<p><b>Decode video:</b> record the flashing with any camera, then choose the video. The speed is found automatically.</p></details></div>
+<div class="card"><h2>Receive a message</h2>
+<div class="vw"><video id="lvid" playsinline muted></video><div class="roi"></div></div>
+<div class="row"><button class="btn f" id="lstart">Start camera</button><select id="lface" aria-label="Camera"><option value="environment">Rear camera</option><option value="user">Front camera</option></select></div>
+<div id="lmsg" class="status" style="text-align:left;margin-top:8px">Press Start camera. Hold the phones 10 to 30 cm apart, steady, in a dim room. Aim the dashed box at the light.</div>
+<canvas id="lgraph" style="height:100px;margin-top:8px"></canvas><div id="lout"></div></div>
+<div class="card"><h2>Decode a recorded video</h2>
+<input type="file" id="lfile" accept="video/*" aria-label="Video file">
+<div class="row"><button class="btn f w" id="ldec">Decode video</button></div>
+<div class="note">Record the sender with any camera app, with the light in the middle, and start recording before pressing Send.</div>
+<video id="ldvid" playsinline muted style="display:none"></video></div>
+</section></main>
+<nav><button id="tab-s" class="on"><span class="pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></span>Sonar</button><button id="tab-l"><span class="pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg></span>Light</button></nav>
+<div id="lov"></div>
+<script>function keepAwake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const C=343, MIND=0.25; let MAXD=5, TH=0.004, fast=null, MR=10;
+let ctx,node,stream,src,sr,N,M,tc,ts,ring,L,pos=0,nextP=0,running=false;
+let vol=0.8, ema=null, base=null, shown=null;
+
+function band(){return $('band').value==='u'?[17500,20500]:[2000,6000];}
+function makeTpl(){
+  const [f0,f1]=band(), T=M/sr;
+  tc=new Float32Array(M); ts=new Float32Array(M);
+  for(let i=0;i<M;i++){
+    const t=i/sr, ph=2*Math.PI*(f0*t+(f1-f0)/(2*T)*t*t);
+    const w=0.5-0.5*Math.cos(2*Math.PI*i/(M-1));
+    tc[i]=w*Math.cos(ph); ts[i]=w*Math.sin(ph);
+  }
+}
+async function start(){
+  try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    await ctx.resume();
+    sr=ctx.sampleRate; N=Math.round(.35*sr); M=Math.round(.008*sr); L=6*N;
+    ring=new Float32Array(L); pos=0; nextP=0; ema=null; base=null; shown=null; makeTpl();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    src=ctx.createMediaStreamSource(stream);
+    node=ctx.createScriptProcessor(4096,1,1);
+    node.onaudioprocess=onAudio;
+    src.connect(node); node.connect(ctx.destination);
+    running=true; keepAwake(); $('go').textContent='Stop'; $('msg').textContent='Listening…';
+  }catch(err){
+    $('msg').textContent='Could not start: '+err.message+' (use https and allow the microphone)';
+  }
+}
+function stop(){
+  running=false;
+  try{node.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());ctx.close();}catch(e){}
+  $('go').textContent='Start'; $('msg').textContent='Stopped.';
+}
+function onAudio(e){
+  const inp=e.inputBuffer.getChannelData(0), out=e.outputBuffer.getChannelData(0);
+  for(let i=0;i<inp.length;i++){
+    const a=pos+i; ring[a%L]=inp[i];
+    const k=a%N; out[i]=k<M?tc[k]*vol:0;
+  }
+  pos+=inp.length;
+  while(pos>=nextP*N+2*N){const p=nextP++; setTimeout(()=>analyze(p),0);}
+}
+function analyze(p){
+  if(!running)return;
+  const s=p*N, K=Math.round(2*MAXD/C*sr), kmin=Math.round(2*MIND/C*sr);
+  const W=N+K+2, w=new Float32Array(W+M);
+  for(let j=0;j<W+M;j++) w[j]=ring[(s+j)%L];
+  const E=new Float32Array(W);
+  let best=0,d=0,sum=0;
+  for(let j=0;j<W;j++){
+    let a=0,b=0;
+    for(let i=0;i<M;i++){const x=w[j+i]; a+=x*tc[i]; b+=x*ts[i];}
+    const v=Math.sqrt(a*a+b*b); E[j]=v;
+    if(j<N){sum+=v; if(v>best){best=v;d=j;}}
+  }
+  if(best<10*sum/N){
+    $('msg').textContent="Can't hear its own chirp. Raise the volume, remove any case or headset, or try the audible test.";
+    draw(null,0,false); return;
+  }
+  const D=new Float32Array(K+1);
+  for(let k=0;k<=K;k++) D[k]=E[d+k]/best*Math.max(1,Math.sqrt((k/sr*C/2)/0.5));
+  if(ema&&ema.length!==D.length){ema=null;base=null;}
+  if(!ema) ema=Float32Array.from(D); else for(let k=0;k<=K;k++) ema[k]=.6*ema[k]+.4*D[k];
+  if(fast&&fast.length!==D.length)fast=null;
+  if(!fast)fast=Float32Array.from(D);else for(let k=0;k<=K;k++)fast[k]=.5*fast[k]+.5*D[k];
+  const V=new Float32Array(K+1); let noise=0;
+  if(base){
+    const ab=[];
+    for(let k=0;k<=K;k++){const df=fast[k]-base[k];V[k]=df>0?df:0;if(k>=kmin)ab.push(Math.abs(df));base[k]=.98*base[k]+.02*ema[k];}
+    ab.sort((a,b)=>a-b);noise=ab[ab.length>>1];
+  }else{for(let k=0;k<=K;k++)V[k]=ema[k];}
+  let m=0,mk=0; const arr=[];
+  for(let k=kmin;k<=K;k++){arr.push(V[k]); if(V[k]>m){m=V[k];mk=k;}}
+  arr.sort((a,b)=>a-b);
+  const med=base?noise:arr[arr.length>>1];
+  const ok=m>TH && m>(base?MR:6)*med;
+  if(ok){
+    const dist=mk/sr*C/2;
+    shown=(shown!=null&&Math.abs(dist-shown)<0.3)?.6*shown+.4*dist:dist;
+    $('dist').textContent=shown.toFixed(2)+' m'; $('cm').textContent=Math.round(shown*100)+' cm  (error about 5 to 10 cm)';
+    $('msg').textContent=base?'Moving object detected':'Echo found';
+  }else{
+    shown=null; $('dist').textContent='–'; $('cm').textContent='';
+    $('msg').textContent=base?'No movement. Move your hand in front of the phone.':'No echo. Point at a hard wall inside the range.';
+  }
+  draw(V,mk,ok,K,m);
+}
+function draw(V,mk,ok,K,m){
+  const cv=$('cv'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
+  const L=34,R=8,T=22,B=26,pw=W-L-R,ph=H-T-B,X=d=>L+d/MAXD*pw;
+  g.fillStyle='rgba(95,99,104,.12)';g.fillRect(X(0),T,X(MIND)-X(0),ph);
+  g.font='11px Roboto,system-ui,sans-serif';g.textAlign='center';
+  const step=MAXD<=2?.5:(MAXD<=6?1:2);
+  for(let d=0;d<=MAXD+1e-6;d+=step){g.strokeStyle='#dadce0';g.lineWidth=1;g.beginPath();g.moveTo(X(d),T);g.lineTo(X(d),T+ph);g.stroke();g.fillStyle='#5f6368';g.fillText((d%1?d.toFixed(1):d)+' m',Math.min(Math.max(X(d),L+10),W-14),H-8);}
+  g.strokeStyle='#bdc1c6';g.beginPath();g.moveTo(L,T+ph);g.lineTo(W-R,T+ph);g.moveTo(L,T);g.lineTo(L,T+ph);g.stroke();
+  g.save();g.translate(11,T+ph/2);g.rotate(-Math.PI/2);g.fillStyle='#5f6368';g.fillText('echo strength',0,0);g.restore();
+  if(!V)return;
+  const top=Math.max(0.02,m*1.25);
+  g.beginPath();g.moveTo(X(0),T+ph);
+  for(let k=0;k<=K;k++)g.lineTo(X(k/K*MAXD),T+ph-Math.min(1,V[k]/top)*(ph-4));
+  g.lineTo(X(MAXD),T+ph);g.closePath();g.fillStyle='rgba(26,115,232,.16)';g.fill();
+  g.strokeStyle='#1a73e8';g.lineWidth=2;g.stroke();g.lineWidth=1;
+  if(ok){const x=X(mk/K*MAXD),dist=mk/sr*C/2,right=x>W-70;
+    g.setLineDash([5,4]);g.strokeStyle='#202124';g.beginPath();g.moveTo(x,T);g.lineTo(x,T+ph);g.stroke();g.setLineDash([]);
+    g.fillStyle='#202124';g.font='bold 12px Roboto,system-ui,sans-serif';g.textAlign=right?'right':'left';g.fillText(dist.toFixed(2)+' m',x+(right?-4:4),T-6);}
+}
+$('go').onclick=()=>running?stop():start();
+$('zero').onclick=()=>{
+  if(base){base=null;$('zero').textContent='Ignore still objects';}
+  else if(ema){base=Float32Array.from(ema);$('zero').textContent='Show everything';}
+};
+$('vol').oninput=e=>{vol=+e.target.value;};
+$('band').onchange=()=>{if(running){stop();start();}};
+draw(null,0,false);
+
+$('rng').onchange=()=>{MAXD=+$('rng').value;ema=null;base=null;fast=null;shown=null;$('zero').textContent='Ignore still objects';$('dist').textContent='–';$('cm').textContent='';draw(null,0,false);};
+$('sens').onchange=()=>{TH=+$('sens').value;};
+
+draw(null,0,false);
+</script>
+<script>function crc8(a){let c=0;for(const b of a){c^=b;for(let i=0;i<8;i++)c=(c&0x80)?(((c<<1)^7)&255):((c<<1)&255);}return c;}
+function toBits(text){
+  const p=Array.from(new TextEncoder().encode(text)).slice(0,60);
+  const bytes=[p.length,...p,crc8(p)], bits=[1,0];
+  for(const b of bytes)for(let i=7;i>=0;i--)bits.push((b>>i)&1);
+  return bits;
+}
+function symAt(S,t0,s,i){
+  const a=t0+(i+.25)*s, b=t0+(i+.75)*s;
+  if(!S.length||S[S.length-1][0]<b)return null;
+  let sum=0,n=0;
+  for(const [t,l] of S){if(t>=a&&t<=b){sum+=l;n++;}}
+  return n?sum/n:null;
+}
+function decodeLight(S,t0,s){
+  const w=symAt(S,t0,s,0), k=symAt(S,t0,s,1);
+  if(w==null||k==null)return{state:'wait'};
+  if(w-k<15)return{state:'err',why:'signal too weak'};
+  const thr=(w+k)/2;
+  const bitAt=i=>{const v=symAt(S,t0,s,i);return v==null?null:(v>thr?1:0);};
+  const byteAt=j=>{let v=0;for(let i=0;i<8;i++){const b=bitAt(2+j*8+i);if(b==null)return null;v=v*2+b;}return v;};
+  const len=byteAt(0);
+  if(len==null)return{state:'wait'};
+  if(len>60)return{state:'err',why:'bad length'};
+  const total=2+8*(len+2), bytes=[];
+  for(let j=0;j<len;j++){const v=byteAt(1+j);if(v==null)return{state:'wait',total};bytes.push(v);}
+  const c=byteAt(1+len);
+  if(c==null)return{state:'wait',total};
+  if(c!==crc8(bytes))return{state:'err',why:'check failed (message damaged)'};
+  return{state:'ok',text:new TextDecoder().decode(new Uint8Array(bytes))};
+}
+(function(){
+const $=id=>document.getElementById(id);
+const sym=()=>+$('lspd').value;
+if(!window.isSecureContext||!navigator.mediaDevices){$('warn').hidden=false;}
+// ---------- tabs ----------
+function tab(which){
+  const light=which==='l';
+  $('s-sonar').hidden=light; $('s-light').hidden=!light;
+  $('tab-s').classList.toggle('on',!light); $('tab-l').classList.toggle('on',light);
+  if(light&&$('go').textContent==='Stop')$('go').click();
+  if(!light)stopCam();
+}
+$('tab-s').onclick=()=>tab('s'); $('tab-l').onclick=()=>tab('l');
+// ---------- send ----------
+async function torchTrack(){
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    const t=s.getVideoTracks()[0], caps=t.getCapabilities?t.getCapabilities():{};
+    if(!caps.torch){s.getTracks().forEach(x=>x.stop());return null;}
+    return {s,t};
+  }catch(e){return null;}
+}
+$('lmeth').onchange=()=>{ if($('lmeth').value!=='screen')$('lspd').value='200'; };
+$('lsend').onclick=async()=>{
+  const text=$('ltext').value.trim(); if(!text)return;
+  if(!confirm('Warning: the light will flash quickly. Do not use if you or anyone nearby has photosensitive epilepsy. Never point it at a face. Continue?'))return;
+  const m=$('lmeth').value, useTorch=m!=='screen', useScreen=m!=='torch';
+  let tr=null;
+  if(useTorch){
+    tr=await torchTrack();
+    if(!tr){$('lsendmsg').textContent='Torch not available here. It works on Android Chrome with a rear camera. Use Screen instead.';return;}
+  }
+  const bits=toBits(text), s=sym(), ov=$('lov'); let stop=false,last=0; keepAwake();
+  ov.style.display='block'; ov.style.background='#000'; ov.onclick=()=>{stop=true;};
+  const t0=performance.now()+2000;
+  (function step(){
+    const i=Math.floor((performance.now()-t0)/s), on=(i>=0&&i<bits.length&&bits[i])?1:0;
+    if(stop||i>=bits.length+2){
+      ov.style.display='none';
+      if(tr){tr.t.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});tr.s.getTracks().forEach(x=>x.stop());}
+      $('lsendmsg').textContent=stop?'Cancelled.':'Sent '+bits.length+' symbols in '+(bits.length*s/1000).toFixed(1)+' s.';return;
+    }
+    if(useScreen)ov.style.background=on?'#fff':'#000';
+    if(tr&&on!==last){last=on;tr.t.applyConstraints({advanced:[{torch:!!on}]}).catch(()=>{});}
+    requestAnimationFrame(step);
+  })();
+};
+// ---------- receive ----------
+let fileMode=false,stream=null,camOn=false,st='idle',hist=[],S=[],t0=0,prevT=0,trace=[],thrShow=null;
+const v=$('lvid'), cvs=document.createElement('canvas'); cvs.width=cvs.height=16;
+const cx=cvs.getContext('2d',{willReadFrequently:true});
+async function startCam(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:$('lface').value},width:{ideal:640},frameRate:{ideal:30}},audio:false});
+    v.srcObject=stream; await v.play(); keepAwake(); camOn=true; st='idle'; hist=[]; trace=[];
+    $('lstart').textContent='Stop camera'; $('lmsg').textContent='Waiting for a message. Aim the middle box at the other phone screen.';
+    loop();
+  }catch(e){$('lmsg').textContent='Camera error: '+e.message+' (use https and allow the camera)';}
+}
+function stopCam(){
+  camOn=false; if(stream)stream.getTracks().forEach(t=>t.stop()); stream=null;
+  $('lstart').textContent='Start camera';
+}
+$('lstart').onclick=()=>camOn?stopCam():startCam();
+function loop(){
+  if(!camOn)return;
+  const cb=(now)=>{ if(!camOn)return; frame(now||performance.now(),v); loop(); };
+  if(v.requestVideoFrameCallback)v.requestVideoFrameCallback((n)=>cb(n)); else requestAnimationFrame(()=>cb(performance.now()));
+}
+function frame(now,vid){
+  if(!vid.videoWidth)return;
+  const w=vid.videoWidth,h=vid.videoHeight,rw=w*.3,rh=h*.3;
+  cx.drawImage(vid,(w-rw)/2,(h-rh)/2,rw,rh,0,0,16,16);
+  const d=cx.getImageData(0,0,16,16).data; let sum=0;
+  for(let i=0;i<d.length;i+=4)sum+=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+  const l=sum/256, s=sym();
+  trace.push([now,l]); while(trace.length&&now-trace[0][0]>10000)trace.shift();
+  if(st==='idle'){
+    hist.push([now,l]); while(hist.length&&now-hist[0][0]>2000)hist.shift();
+    const low=Math.min(...hist.map(x=>x[1]));
+    if(hist.length>15&&l-low>45){st='rx'; t0=(prevT+now)/2; S=[[now,l]]; $('lmsg').textContent='Receiving…';}
+  }else{
+    S.push([now,l]);
+    const order=[sym(),...[133,100,200].filter(x=>x!==sym())], speeds=fileMode?order:[sym()];
+    let hit=null,allErr=true,total=0,usedS=sym();
+    for(const sp of speeds){
+      const r=decodeLight(S,t0,sp);
+      if(r.state==='ok'){hit=r;usedS=sp;break;}
+      if(r.state!=='err')allErr=false;
+      if(r.total&&sp===sym())total=r.total;
+    }
+    if(hit){done('Received: '+hit.text+(fileMode?'  ('+usedS+' ms speed)':''),true);}
+    else if(!fileMode){
+      if(allErr){const r=decodeLight(S,t0,s);done('Failed: '+r.why+'. Try again (steadier, closer, or Slow speed).',false);}
+      else if(now-t0>(total?(total+4)*s:30000)){done('Failed: lost part of the signal. Try again.',false);}
+    }
+  }
+  prevT=now; drawGraph();
+}
+// ---------- decode a recorded video ----------
+function loopFile(d){
+  if(!fileMode)return;
+  d.requestVideoFrameCallback((n,meta)=>{frame(meta.mediaTime*1000,d); loopFile(d);});
+}
+$('ldec').onclick=async()=>{
+  const f=$('lfile').files[0], d=$('ldvid');
+  if(!f){$('lmsg').textContent='Choose a video first (a recording of the flashing screen).';return;}
+  if(!d.requestVideoFrameCallback){$('lmsg').textContent='This browser cannot decode videos. Use Chrome.';return;}
+  stopCam(); fileMode=true; st='idle'; hist=[]; trace=[]; $('lout').textContent='';
+  $('ldec').disabled=true; $('lmsg').textContent='Decoding video…';
+  d.src=URL.createObjectURL(f); d.muted=true;
+  d.onended=()=>{ if(fileMode){const was=st; done(was==='rx'?'Failed: the video ended before a full message was read.':'Failed: no flashing signal found. Keep the sender screen in the middle of the video and start recording before sending.',false);} };
+  try{await d.play(); loopFile(d);}catch(e){fileMode=false;$('ldec').disabled=false;$('lmsg').textContent='Could not play the video: '+e.message;}
+};
+
+function done(text,good){
+  if(fileMode){fileMode=false;try{$('ldvid').pause();}catch(e){}$('ldec').disabled=false;}
+  st='idle'; hist=[]; $('lout').textContent=good?text.replace('Received: ',''):'';
+  $('lmsg').textContent=good?'Message received and checked (CRC ok).':text;
+}
+function drawGraph(){
+  const cv=$('lgraph'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext('2d'); g.scale(dpr,dpr); g.clearRect(0,0,W,H);
+  if(trace.length<2)return;
+  const tEnd=trace[trace.length-1][0], tS=tEnd-10000;
+  g.beginPath(); g.strokeStyle='#1a73e8'; g.lineWidth=2;
+  trace.forEach(([t,l],i)=>{const x=(t-tS)/10000*W,y=H-4-l/255*(H-8); i?g.lineTo(x,y):g.moveTo(x,y);}); g.stroke();
+  g.fillStyle='#5f6368'; g.font='12px system-ui'; g.fillText('brightness, last 10 s',6,14);
+}
+})();
+</script>
+</body></html>
