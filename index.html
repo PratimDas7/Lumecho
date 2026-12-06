@@ -31,6 +31,7 @@ textarea:focus{outline:none;border-color:var(--pri)}
 .btn.f{background:linear-gradient(135deg,var(--pri),var(--pri2));border:0;color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.35)}
 .btn.w{width:100%}.btn.big{min-height:56px;font-size:17px;border-radius:28px}
 .btn.red{background:#d93025;border:0;color:#fff}
+.cap{font-size:12px;color:var(--dim);margin:12px 2px 6px}
 .note{font-size:14px;color:var(--dim);margin:6px 2px 0;min-height:20px}
 .vf{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
 .vf video{width:100%;height:100%;object-fit:cover;display:block}
@@ -44,10 +45,10 @@ textarea:focus{outline:none;border-color:var(--pri)}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#10b981);transition:width .15s}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 canvas{width:100%;display:block;background:var(--bg);border-radius:12px}
-#lpart{font-size:24px;font-weight:600;min-height:34px;margin-top:10px;word-break:break-word}
-#lbits{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--dim);word-break:break-all;min-height:17px}
+#lpart{max-height:190px;overflow:auto;font-size:24px;font-weight:600;min-height:34px;margin-top:10px;word-break:break-word}
+#lbits{max-height:3.6em;overflow:hidden;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--dim);word-break:break-all;min-height:17px}
 .res{background:var(--okBg);border-radius:14px;padding:14px;margin-top:12px}
-#lout{font-size:28px;font-weight:700;color:var(--ok);word-break:break-word;margin-bottom:8px}
+#lout{max-height:280px;overflow:auto;font-size:28px;font-weight:700;color:var(--ok);word-break:break-word;margin-bottom:8px}
 input[type=file]{width:100%;border:1.5px dashed var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);font:14px Roboto,-apple-system,"Segoe UI",system-ui,sans-serif}
 .hrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
 .hrow:last-child{border:0}
@@ -94,8 +95,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div class="warn" id="warn" hidden><b>Open the https link.</b> The camera and torch only work on a secure page, such as your GitHub Pages link, in Chrome.</div>
 <section id="s-send">
 <div class="card hero"><h1>Talk with light</h1><p>Type a short message. Your phone flashes it, and another phone's camera reads it. No internet, no data, no Bluetooth.</p></div>
-<div class="card"><div class="lab">Message</div><textarea id="ltext" maxlength="40" rows="2" placeholder="Type a short message" aria-label="Message"></textarea>
-<div class="meta"><span id="lcount">0 / 40</span><span id="leta"></span></div>
+<div class="card"><div class="lab">Message</div><textarea id="ltext" maxlength="500" rows="3" placeholder="Type your message (up to 500 letters)" aria-label="Message"></textarea>
+<div class="meta"><span id="lcount">0 / 500</span><span id="leta"></span></div>
 <div class="chips"><button class="qchip">Need help</button><button class="qchip">I am safe</button><button class="qchip">Come here</button><button class="qchip">Yes</button><button class="qchip">No</button></div></div>
 <div class="card"><div class="lab">Send with</div><div class="seg" id="segm"><button data-v="screen" class="on">Screen</button><button data-v="torch">Torch</button><button data-v="both">Both</button></div><div class="hint" id="mhint"></div>
 <div class="lab" style="margin-top:16px">Speed</div><div class="seg" id="segs"><button data-v="200">Slow</button><button data-v="133" class="on">Normal</button><button data-v="100">Fast</button></div><div class="hint">For live receiving, use the same speed on both phones. Slow is the most reliable.</div></div>
@@ -108,11 +109,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div class="meter" title="Signal"><i id="lmeter"></i></div><div class="note" style="margin-top:0">Signal strength</div>
 <div class="row"><button class="btn f" id="lstart">Start camera</button><div class="seg" id="segc" style="flex:1;min-width:150px"><button data-v="environment" class="on">Rear</button><button data-v="user">Front</button></div></div>
 <select id="lface" hidden><option value="environment">r</option><option value="user">f</option></select>
-<div class="note" id="lexp"></div></div>
+<div class="note" id="lexp"></div><div class="note" id="lign"></div>
+<div id="expbox" hidden><div class="set"><div>Lock exposure<div class="hint" style="margin:0">Stops the camera from changing brightness</div></div><label class="sw"><input type="checkbox" id="explock" checked><i></i></label></div><div class="lab" style="margin-top:6px">Exposure</div><input type="range" id="expsl" style="width:100%"></div></div>
 <div class="card" id="crec" hidden><div class="lab">Recorded video</div><input type="file" id="lfile" accept="video/*" aria-label="Video file"><div class="row"><button class="btn f w" id="ldec">Decode video</button></div>
 <div class="note">Record the other phone with any camera app. Start recording before pressing Send and keep the light in view. The speed is found automatically.</div><video id="ldvid" playsinline muted style="display:none"></video></div>
 <div class="card"><div id="lmsg" class="note" style="margin:0 0 6px"></div><div id="lpart"></div><div id="lbits"></div>
-<canvas id="lgraph" style="height:90px;margin-top:10px"></canvas>
+<div class="cap">Brightness of the locked light, last 10 seconds</div><canvas id="lgraph" style="height:96px"></canvas>
 <div class="res" id="lres" hidden><div class="lab">Message received</div><div id="lout"></div><button class="btn" id="lcopy">Copy</button></div></div>
 </section>
 <section id="s-hist" hidden>
@@ -120,8 +122,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 </section>
 <section id="s-set" hidden>
 <div class="card"><div class="lab">Appearance</div><div class="seg" id="segt"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+<div class="set"><div>Smart filter<div class="hint" style="margin:0">Learns your room offline. Ignores screens, flickering lamps and other lights, and corrects exposure changes.</div></div><label class="sw"><input type="checkbox" id="smart" checked><i></i></label></div>
 <div class="set"><div>Vibrate on events<div class="hint" style="margin:0">When a light is found or a message arrives</div></div><label class="sw"><input type="checkbox" id="hap"><i></i></label></div>
-<button class="btn w" id="inst" hidden style="margin-top:8px">Install app on this phone</button></div>
+</div>
 <div class="card how"><div class="lab">How it works</div><ol style="margin:0;padding-left:20px"><li>Your message becomes 1s and 0s, with a start signal, a length and a check code.</li><li>The screen or torch flashes: bright is 1, dark is 0.</li><li>The other phone's camera finds the flashing light by itself, ignoring other lights.</li><li>It turns the flashes back into letters. The check code proves nothing was damaged.</li></ol></div>
 <div class="card"><div class="lab">Good to know</div><p style="margin:0 0 8px">Works fully offline after the first load. Nothing leaves your phone, and there is no account.</p><p style="margin:0 0 8px">Light stops when you leave the app, because phones switch off the camera and torch in the background. This is a safety feature of the phone.</p><p style="margin:0">Fast flashing can affect people with photosensitive epilepsy. Never point it at a face.</p></div>
 </section></main>
@@ -152,13 +155,16 @@ TABS.forEach(x=>{$('tab-'+x).onclick=()=>tab(x);});
 // leaving the app stops the light and the torch at once
 document.addEventListener('visibilitychange',()=>{if(document.hidden){API.stopSend('Stopped because you left the app.');API.stopCam();}});
 addEventListener('pagehide',()=>{API.stopSend();API.stopCam();});
-function crc8(a){let c=0;for(const b of a){c^=b;for(let i=0;i<8;i++)c=(c&0x80)?(((c<<1)^7)&255):((c<<1)&255);}return c;}
-function toBits(text){
-  const p=Array.from(new TextEncoder().encode(text)).slice(0,60);
-  const bytes=[p.length,...p,crc8(p)], bits=[1,0];
-  for(const b of bytes)for(let i=7;i>=0;i--)bits.push((b>>i)&1);
-  return bits;
-}
+function crc16(a){let c=0xFFFF;for(const b of a){c^=b<<8;for(let i=0;i<8;i++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF;}return c;}
+async function pipeBytes(bytes,stream){const r=new Blob([bytes]).stream().pipeThrough(stream);return new Uint8Array(await new Response(r).arrayBuffer());}
+// message = start(1,0) + flags(8) + length(16) + payload + CRC-16. flags: high nibble = version 2, bit0 = packed (compressed)
+async function encodeMsg(text){
+ const raw=new TextEncoder().encode(text).slice(0,3000);let pay=raw,fl=0x20;
+ if(typeof CompressionStream!=='undefined'&&raw.length>40){try{const c=await pipeBytes(raw,new CompressionStream('deflate-raw'));if(c.length<raw.length*.9){pay=c;fl|=1;}}catch(e){}}
+ const head=[fl,pay.length>>8,pay.length&255],crc=crc16([...head,...pay]),bytes=[...head,...pay,crc>>8,crc&255],bits=[1,0];
+ for(const b of bytes)for(let i=7;i>=0;i--)bits.push((b>>i)&1);
+ return bits;}
+async function bytesToText(bytes,fl){const u=Uint8Array.from(bytes);if(fl&1){return new TextDecoder().decode(await pipeBytes(u,new DecompressionStream('deflate-raw')));}return new TextDecoder().decode(u);}
 function symAt(S,t0,s,i){
   const a=t0+(i+.25)*s, b=t0+(i+.75)*s;
   if(!S.length||S[S.length-1][0]<b)return null;
@@ -166,36 +172,35 @@ function symAt(S,t0,s,i){
   for(const [t,l] of S){if(t>=a&&t<=b){sum+=l;n++;}}
   return n?sum/n:null;
 }
-function decodeLight(S,t0,s){
-  const w=symAt(S,t0,s,0), k=symAt(S,t0,s,1);
-  if(w==null||k==null)return{state:'wait'};
-  if(w-k<15)return{state:'err',why:'signal too weak'};
-  const thr=(w+k)/2;
-  const bitAt=i=>{const v=symAt(S,t0,s,i);return v==null?null:(v>thr?1:0);};
-  const byteAt=j=>{let v=0;for(let i=0;i<8;i++){const b=bitAt(2+j*8+i);if(b==null)return null;v=v*2+b;}return v;};
-  const len=byteAt(0);
-  if(len==null)return{state:'wait'};
-  if(len>60)return{state:'err',why:'bad length'};
-  const total=2+8*(len+2), bytes=[];
-  for(let j=0;j<len;j++){const v=byteAt(1+j);if(v==null)return{state:'wait',total};bytes.push(v);}
-  const c=byteAt(1+len);
-  if(c==null)return{state:'wait',total};
-  if(c!==crc8(bytes))return{state:'err',why:'check failed (message damaged)'};
-  return{state:'ok',text:new TextDecoder().decode(new Uint8Array(bytes))};
-}
-function partialLight(S,t0,s){
-  const w=symAt(S,t0,s,0),k=symAt(S,t0,s,1);
-  if(w==null||k==null||w-k<15)return null;
-  const thr=(w+k)/2,bits=[];
-  for(let i=2;i<2+8*62;i++){const v=symAt(S,t0,s,i);if(v==null)break;bits.push(v>thr?1:0);}
-  const bytes=[];
-  for(let j=0;j+8<=bits.length;j+=8){let v=0;for(let q=0;q<8;q++)v=v*2+bits[j+q];bytes.push(v);}
-  const len=bytes.length?bytes[0]:null;
-  const body=len==null?[]:bytes.slice(1,1+Math.min(len,bytes.length-1));
-  let text='';try{text=new TextDecoder().decode(new Uint8Array(body));}catch(e){}
-  return{bits:bits.join(''),text,len,got:body.length};
-}
 
+// streaming decoder: reads one symbol at a time, follows small clock drift, adapts to brightness changes
+class Dec{
+ constructor(t0,s){this.t0=t0;this.s=s;this.i=0;this.buf=[];this.prev=null;this.thr=null;this.hi=0;this.lo=0;this.bits=[];this.bytes=[];this.state='run';this.why='';this.fl=null;this.len=null;this.total=null;this.payload=null;}
+ push(t,l){
+  if(this.state!=='run')return this.state;
+  if(this.thr!=null&&this.prev){const[pt,pl]=this.prev;if(l!==pl&&(pl<this.thr)!==(l<this.thr)){const tc=pt+(this.thr-pl)/(l-pl)*(t-pt),k=Math.round((tc-this.t0)/this.s),e=tc-(this.t0+k*this.s);if(k>=1&&Math.abs(e)<this.s*.35)this.t0+=.3*e;}}
+  this.prev=[t,l];this.buf.push([t,l]);
+  for(;;){
+   const a=this.t0+(this.i+.25)*this.s,b=this.t0+(this.i+.75)*this.s;if(t<b)break;
+   let sum=0,n=0;for(const x of this.buf)if(x[0]>=a&&x[0]<=b){sum+=x[1];n++;}
+   if(!n){this.state='err';this.why='lost frames';return this.state;}
+   const na=this.t0+(this.i+1.25)*this.s;let j=0;while(j<this.buf.length&&this.buf[j][0]<na)j++;this.buf=this.buf.slice(j);
+   this.sym(sum/n);this.i++;if(this.state!=='run')break;}
+  return this.state;}
+ sym(v){const i=this.i;
+  if(i===0){this.hi=v;return;}
+  if(i===1){this.lo=v;if(this.hi-this.lo<15){this.state='err';this.why='signal too weak';return;}this.thr=(this.hi+this.lo)/2;return;}
+  const bit=v>this.thr?1:0;if(bit)this.hi=.92*this.hi+.08*v;else this.lo=.92*this.lo+.08*v;
+  if(this.hi-this.lo<10){this.state='err';this.why='signal lost';return;}
+  this.thr=(this.hi+this.lo)/2;this.bits.push(bit);
+  if(this.bits.length%8===0){let b=0;for(let q=this.bits.length-8;q<this.bits.length;q++)b=b*2+this.bits[q];this.bytes.push(b);this.byteIn();}}
+ byteIn(){const n=this.bytes.length;
+  if(n===1){this.fl=this.bytes[0];if((this.fl>>4)!==2){this.state='err';this.why='different version of the app';}}
+  else if(n===3){this.len=this.bytes[1]*256+this.bytes[2];if(this.len>3100){this.state='err';this.why='bad length';return;}this.total=3+this.len+2;}
+  else if(this.total!=null&&n===this.total){const c=crc16(this.bytes.slice(0,n-2));if(c===this.bytes[n-2]*256+this.bytes[n-1]){this.state='ok';this.payload=this.bytes.slice(3,3+this.len);}else{this.state='err';this.why='check failed (message damaged)';}}}
+ progress(){return this.total?Math.min(1,this.bytes.length/this.total):0;}
+ partial(){if(this.fl==null||(this.fl&1)||this.len==null)return null;try{return new TextDecoder().decode(Uint8Array.from(this.bytes.slice(3,Math.min(this.bytes.length,3+this.len))));}catch(e){return '';}}
+}
 // ================= LIGHT =================
 (function(){
 const sym=()=>+$('lspd').value;
@@ -215,7 +220,7 @@ $('lsend').onclick=async()=>{
  if(!await warn())return;
  const m=$('lmeth').value,useT=m!=='screen',useS=m!=='torch';let tr=null;
  if(useT){tr=await torchTrack();if(!tr){$('lsendmsg').textContent='Torch is not available here. It works on Android Chrome with a rear camera. Use Screen instead.';return;}}
- const bits=toBits(text),s=sym(),ov=$('lov'),tp=$('tpanel');let last=0,raf=0;const T0=performance.now()+2000;
+ const bits=await encodeMsg(text),s=sym(),ov=$('lov'),tp=$('tpanel');let last=0,raf=0;const T0=performance.now()+2000;
  sending=(txt)=>{cancelAnimationFrame(raf);ov.style.display='none';tp.hidden=true;
   if(tr){try{tr.t.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});}catch(e){}try{tr.s.getTracks().forEach(x=>x.stop());}catch(e){}}
   $('lsendmsg').textContent=txt;};
@@ -224,7 +229,7 @@ $('lsend').onclick=async()=>{
  const cur=sending;
  (function step(){
   if(sending!==cur)return;const i=Math.floor((performance.now()-T0)/s),on=(i>=0&&i<bits.length&&bits[i])?1:0;
-  if(i>=bits.length+2){addHist('sent',text);buzz([40]);stopSend('Sent "'+text+'" ('+bits.length+' flashes, '+(bits.length*s/1000).toFixed(1)+' s).');return;}
+  if(i>=bits.length+2){addHist('sent',text);buzz([40]);stopSend('Sent "'+(text.length>60?text.slice(0,57)+'...':text)+'" ('+bits.length+' flashes, '+(bits.length*s/1000).toFixed(1)+' s).');return;}
   if(useS)ov.style.background=on?'#fff':'#000';
   if(tr&&on!==last){last=on;tr.t.applyConstraints({advanced:[{torch:!!on}]}).catch(()=>{});}
   {const pc=Math.max(0,Math.min(100,i/bits.length*100));$('tbar').style.width=pc+'%';$('tpct').textContent=Math.round(pc)+'%';$('tleft').textContent=Math.max(0,Math.ceil((bits.length-i)*s/1000))+' s left';}
@@ -232,17 +237,24 @@ $('lsend').onclick=async()=>{
 };
 $('lstop').onclick=()=>stopSend('Cancelled.');$('lov').onclick=()=>stopSend('Cancelled.');$('tstop').onclick=()=>stopSend('Cancelled.');
 // ----- receive -----
+let expCap=null;
 async function lockExposure(){
- const t=stream.getVideoTracks()[0];let ok=false;
- try{const caps=t.getCapabilities?t.getCapabilities():{};await new Promise(r=>setTimeout(r,800));const s=t.getSettings(),adv={};
-  if(caps.exposureMode&&caps.exposureMode.includes('manual')){adv.exposureMode='manual';if(s.exposureTime)adv.exposureTime=s.exposureTime;if(caps.iso&&s.iso)adv.iso=s.iso;ok=true;}
-  if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('manual'))adv.whiteBalanceMode='manual';
-  if(Object.keys(adv).length)await t.applyConstraints({advanced:[adv]});}catch(e){ok=false;}
- $('lexp').textContent=ok?'Exposure locked, so the camera will not change brightness while reading.':'This phone cannot lock exposure. Use a dim room and keep the light small in view.';
+ const t=stream.getVideoTracks()[0];let ok=false;expCap=null;$('expbox').hidden=true;
+ try{const caps=t.getCapabilities?t.getCapabilities():{};await new Promise(r=>setTimeout(r,800));const st=t.getSettings();
+  const man=!!(caps.exposureMode&&caps.exposureMode.includes('manual'));
+  if(caps.exposureTime&&man)expCap={k:'exposureTime',min:caps.exposureTime.min,max:caps.exposureTime.max,step:caps.exposureTime.step||1,val:st.exposureTime||caps.exposureTime.min};
+  else if(caps.exposureCompensation)expCap={k:'exposureCompensation',min:caps.exposureCompensation.min,max:caps.exposureCompensation.max,step:caps.exposureCompensation.step||.1,val:st.exposureCompensation||0};
+  if(man&&$('explock').checked){const adv={exposureMode:'manual'};if(st.exposureTime)adv.exposureTime=st.exposureTime;if(caps.iso&&st.iso)adv.iso=st.iso;await t.applyConstraints({advanced:[adv]});ok=true;
+   if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('manual'))t.applyConstraints({advanced:[{whiteBalanceMode:'manual'}]}).catch(()=>{});}
+  if(expCap){const sl=$('expsl');sl.min=expCap.min;sl.max=expCap.max;sl.step=expCap.step;sl.value=expCap.val;$('expbox').hidden=false;}
+ }catch(e){ok=false;}
+ $('lexp').textContent=ok?'Exposure locked, so the camera will not change brightness while reading.':'This phone cannot lock exposure. The smart filter corrects brightness changes in software.';
 }
+$('expsl').oninput=()=>{if(!stream||!expCap)return;const adv={};adv[expCap.k]=+$('expsl').value;if(expCap.k==='exposureTime')adv.exposureMode='manual';stream.getVideoTracks()[0].applyConstraints({advanced:[adv]}).catch(()=>{});};
+$('explock').onchange=()=>{if(!stream)return;const on=$('explock').checked;stream.getVideoTracks()[0].applyConstraints({advanced:[{exposureMode:on?'manual':'continuous'}]}).catch(()=>{});$('lexp').textContent=on?'Exposure locked.':'Auto exposure is on. The smart filter corrects brightness changes in software.';};
 async function startCam(){
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:$('lface').value},width:{ideal:640},frameRate:{ideal:30}},audio:false});
-  const v=$('lvid');v.srcObject=stream;await v.play();keepAwake();camOn=true;fileMode=false;tracks=[];hist=[];trace=[];bl.fill(0);
+  const v=$('lvid');v.srcObject=stream;await v.play();keepAwake();camOn=true;fileMode=false;tracks=[];hist=[];trace=[];bl.fill(0);resetSmart();
   $('lstart').textContent='Stop camera';setMsg('Aim the camera at the other phone. It finds the light by itself.','Searching','');lockExposure();loop();
  }catch(e){$('lmsg').textContent='Camera error: '+e.message+' (use https and allow the camera)';}
 }
@@ -254,60 +266,84 @@ function loop(){if(!camOn)return;const v=$('lvid'),cb=(n)=>{if(!camOn)return;fra
 function grid(vid){gcx.drawImage(vid,0,0,GW,GH);const d=gcx.getImageData(0,0,GW,GH).data,g=new Float32Array(GN);for(let i=0,j=0;i<GN;i++,j+=4)g[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2];return g;}
 function nb(g,c){const x=c%GW,y=(c/GW)|0;let s=0,n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&xx<GW&&yy>=0&&yy<GH){s+=g[yy*GW+xx];n++;}}return s/n;}
 function showRoi(c){const r=$('roi');r.hidden=false;r.style.left=((c%GW+.5)/GW*100)+'%';r.style.top=(((c/GW|0)+.5)/GH*100)+'%';}
-let tracks=[],holdUntil=0;
+let tracks=[],holdUntil=0,lastGm=0,gp=null,act=new Float32Array(GN),pend=null,ignored=0,anyOk=false;
+const smartOn=()=>$('smart').checked;
 const near=(a,b,r)=>Math.abs(a%GW-b%GW)<=r&&Math.abs((a/GW|0)-(b/GW|0))<=r;
+function ringCells(lc,r1,r2){const o=[],x0=lc%GW,y0=lc/GW|0;for(let y=Math.max(0,y0-r2);y<=Math.min(GH-1,y0+r2);y++)for(let x=Math.max(0,x0-r2);x<=Math.min(GW-1,x0+r2);x++){const d=Math.max(Math.abs(x-x0),Math.abs(y-y0));if(d>=r1&&d<=r2)o.push(y*GW+x);}return o;}
+function surround(g,ring){const a=ring.map(i=>g[i]).sort((p,q)=>p-q);return a[a.length>>1];}
+const valAt=(g,k)=>k.norm?nb(g,k.lc)-surround(g,k.ring)+60:nb(g,k.lc);
+// a real message has clearly bright or clearly dark symbols, a display playing video does not
+function muddy(k,sp){const v0=symAt(k.S,k.t0,sp,0),v1=symAt(k.S,k.t0,sp,1);if(v0==null||v1==null)return false;const th=(v0+v1)/2,c=v0-v1;if(c<=0)return true;let bad=0;
+ for(let i=2;i<60;i++){const v=symAt(k.S,k.t0,sp,i);if(v==null)break;if(Math.abs(v-th)<.22*c)bad++;}return bad>=3;}
+function resetSmart(){lastGm=0;gp=null;act.fill(0);pend=null;ignored=0;anyOk=false;$('lign').textContent='';}
+function medianGrid(g){const h=new Uint16Array(256);for(let i=0;i<GN;i++)h[Math.min(255,g[i]|0)]++;let c=0;for(let v=0;v<256;v++){c+=h[v];if(c>=GN/2)return v;}return 0;}
+// start pattern check: the first symbol is bright, the next three are dark (start 0, then two zero bits of the length)
+function pre(k,s){const sps=fileMode?[s,...[133,100,200].filter(x=>x!==s)]:[s];let unk=false;
+ for(const sp of sps){const v=[0,1,2,3].map(i=>symAt(k.S,k.t0,sp,i));if(v.some(x=>x==null)){unk=true;continue;}
+  const w=v[0],mx=Math.max(v[1],v[2],v[3]),mn=Math.min(v[1],v[2],v[3]);if(w-mx>18&&(mx-mn)<.4*(w-mn))return true;}
+ return unk?null:false;}
+function finish(d){tracks=[];const sp=fileMode?'  ('+d.s+' ms speed)':'';bytesToText(d.payload,d.fl).then(t=>done(t+sp,true)).catch(()=>done('Failed: could not unpack the message.',false));}
 function frame(now,vid){
  if(!vid.videoWidth)return;
- const g=grid(vid),s=sym();let cand=(GH>>1)*GW+(GW>>1);
+ const g=grid(vid),s=sym(),sm=smartOn(),gm=Math.max(1,medianGrid(g));let cand=(GH>>1)*GW+(GW>>1);
  hist.push({t:now,g});while(hist.length&&now-hist[0].t>2000)hist.shift();
  if(hist.length>15){
   low.fill(255);for(const h of hist)for(let i=0;i<GN;i++)if(h.g[i]<low[i])low[i]=h.g[i];
   let best=0,bi=-1,cnt=0,cb=0;
-  for(let i=0;i<GN;i++){const r=g[i]-low[i];if(r>cb){cb=r;cand=i;}if(r>45){cnt++;if(r>best&&bl[i]<now&&!tracks.some(k=>near(k.lc,i,8))){best=r;bi=i;}}}
-  if(bi>=0&&cnt>=GN*.35){let bd=1e9;for(let i=0;i<GN;i++){const r=g[i]-low[i];if(r>.8*best&&bl[i]<now){const dx=i%GW-GW/2,dy=(i/GW|0)-GH/2,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;bi=i;}}}}
+  for(let i=0;i<GN;i++){const r=g[i]-low[i];if(r>cb){cb=r;cand=i;}if(r>45){cnt++;if(r>best&&bl[i]<now&&!(sm&&act[i]>10&&!(pend&&near(pend.c,i,3)))&&!tracks.some(k=>near(k.lc,i,8))){best=r;bi=i;}}}
+  if(bi>=0&&cnt>=GN*.35){const rs=[];for(let i=0;i<GN;i+=7)rs.push(g[i]-low[i]);rs.sort((p,q)=>p-q);if(rs[rs.length>>1]<90)bi=-1;else{let bd=1e9;for(let i=0;i<GN;i++){const r=g[i]-low[i];if(r>.8*best&&bl[i]<now){const dx=i%GW-GW/2,dy=(i/GW|0)-GH/2,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;bi=i;}}}}}
   $('lmeter').style.width=Math.min(100,cb/90*100)+'%';
-  if(bi>=0&&tracks.length<6){if(!tracks.length)buzz(20);tracks.push({lc:bi,t0:(prevT+now)/2,S:[[now,nb(g,bi)]]});}
+  if(bi>=0){
+   if(pend&&near(pend.c,bi,3))pend.n++;else{const rg=ringCells(bi,9,12);let rr=0;for(const i of rg)if(g[i]-low[i]>45)rr++;const small=sm&&rg.length>=12&&rr<rg.length*.5;pend={c:bi,n:1,t0:(prevT+now)/2,ring:rg,norm:small,first:[now,0]};pend.first[1]=small?nb(g,bi)-surround(g,rg)+60:nb(g,bi);}
+   if(pend.n>=2&&tracks.length<6&&hist.length>30){const k={lc:bi,t0:pend.t0,ring:pend.ring,norm:pend.norm,ok:!sm,S:[pend.first]};k.S.push([now,valAt(g,k)]);k.decs=(fileMode?[s,...[133,100,200].filter(x=>x!==s)]:[s]).map(sp=>new Dec(k.t0,sp));for(const x of k.S)for(const d of k.decs)d.push(x[0],x[1]);tracks.push(k);pend=null;}
+  }else pend=null;
  }
  let lead=null,leadN=-1,leadP=null;
  for(let ti=tracks.length-1;ti>=0;ti--){
-  const k=tracks[ti];if(k.S[k.S.length-1][0]!==now)k.S.push([now,nb(g,k.lc)]);
-  const order=[s,...[133,100,200].filter(x=>x!==s)],speeds=fileMode?order:[s];let hit=null,allErr=true,total=0,used=s;
-  for(const sp of speeds){const r=decodeLight(k.S,k.t0,sp);if(r.state==='ok'){hit=r;used=sp;break;}if(r.state!=='err')allErr=false;if(sp===s&&r.total)total=r.total;}
-  if(hit){done(hit.text+(fileMode?'  ('+used+' ms speed)':''),true);return;}
-  if(allErr||(!fileMode&&now-k.t0>(total?(total+4)*s:30000))){
+  const k=tracks[ti],v0=valAt(g,k);if(k.S[k.S.length-1][0]!==now){if(k.S.length<450)k.S.push([now,v0]);for(const d of k.decs)d.push(now,v0);}
+  if(!k.ok){const pr=pre(k,s);
+   if(pr===true){k.ok=true;if(!anyOk){anyOk=true;buzz(20);}}
+   else{if(pr===false||now-k.t0>3000){for(let i=0;i<GN;i++)if(near(k.lc,i,6))bl[i]=now+2000;tracks.splice(ti,1);ignored++;$('lign').textContent='Smart filter ignored '+ignored+' other light'+(ignored>1?'s':'')+'.';}continue;}}
+  if(sm&&k.decs.map(d=>d.s).every(sp=>muddy(k,sp))){for(let i=0;i<GN;i++)if(near(k.lc,i,6))bl[i]=now+2500;tracks.splice(ti,1);ignored++;$('lign').textContent='Smart filter ignored '+ignored+' other light'+(ignored>1?'s':'')+'.';continue;}
+  k.decs=k.decs.filter(d=>d.state!=='err');
+  const hit=k.decs.find(d=>d.state==='ok');
+  if(hit){finish(hit);return;}
+  const d0=k.decs.length?k.decs.reduce((p,q)=>q.bits.length>p.bits.length?q:p):null;
+  if(!d0||(!fileMode&&now>k.t0+(d0.total?(2+8*d0.total+8)*d0.s:30000))){
    for(let i=0;i<GN;i++)if(near(k.lc,i,6))bl[i]=now+2000;
    tracks.splice(ti,1);holdUntil=now+1800;
-   if(!tracks.length)setMsg('Ignored another light that was not a message. Still searching.','Searching','warn');
+   if(!tracks.some(x=>x.ok))setMsg('Ignored another light that was not a message. Still searching.','Searching','warn');
    continue;}
-  const p=partialLight(k.S,k.t0,s);if(p&&p.bits.length>leadN){leadN=p.bits.length;lead=k;leadP=p;}
+  if(d0.bits.length>leadN){leadN=d0.bits.length;lead=k;leadP=d0;}
  }
- if(tracks.length){const k=lead||tracks[0];showRoi(k.lc);setMsg('Locked on a flashing light. Receiving.','Receiving','go');
-  if(leadP){$('lpart').textContent=(leadP.text||'')+'\u258C'+(leadP.len!=null?'  ('+leadP.got+' of '+leadP.len+' letters)':'');$('lbits').textContent=leadP.bits.replace(/(.{8})/g,'$1 ');}
-  trace.push([now,nb(g,k.lc)]);
+ const oks=tracks.filter(k=>k.ok);
+ if(oks.length){const k=lead||oks[0];showRoi(k.lc);setMsg('Locked on a flashing light. Receiving.','Receiving','go');
+  if(leadP){const pt=leadP.partial(),pc=Math.round(leadP.progress()*100);$('lpart').textContent=(pt!=null?(pt.length>200?'\u2026'+pt.slice(-200):pt)+'\u258C':'Receiving'+((leadP.fl&1)?' (packed message)':''))+(leadP.total?'  '+pc+'%':'');$('lbits').textContent=(leadP.bits.length>96?'\u2026':'')+leadP.bits.slice(-96).join('').replace(/(.{8})/g,'$1 ');}
+  trace.push([now,Math.max(0,Math.min(255,valAt(g,k)))]);
  }else{
-  $('roi').hidden=true;$('lpart').textContent='';$('lbits').textContent='';
+  anyOk=false;$('roi').hidden=true;$('lpart').textContent='';$('lbits').textContent='';
   if(now>holdUntil&&(camOn||fileMode))setMsg('Aim the camera at the other phone. It finds the light by itself.','Searching','');
   trace.push([now,nb(g,cand)]);
  }
+ if(gp){const sc=Math.min(2,Math.max(.5,(lastGm||gm)/gm));for(let i=0;i<GN;i++)act[i]=.9*act[i]+.1*Math.abs(g[i]*sc-gp[i]);}gp=g;lastGm=gm;
  prevT=now;while(trace.length&&now-trace[0][0]>10000)trace.shift();drawGraph();
 }
-function done(text,good){tracks=[];$('lmeter').style.width='0%';if(fileMode){fileMode=false;try{$('ldvid').pause();}catch(e){}$('ldec').disabled=false;}
+function done(text,good){holdUntil=prevT+4000;tracks=[];anyOk=false;$('lign').textContent='';$('lmeter').style.width='0%';if(fileMode){fileMode=false;try{$('ldvid').pause();}catch(e){}$('ldec').disabled=false;}
  st='idle';hist=[];$('roi').hidden=true;$('lpart').textContent='';$('lbits').textContent='';$('lout').textContent=text;
  if(good){setMsg('Message received and checked (CRC ok).','Received','ok');addHist('recv',text.replace(/ +\(\d+ ms speed\)$/,''));buzz([60,40,60]);$('lres').hidden=false;}else setMsg(text,'Failed','warn');}
 function drawGraph(){
  const cv=$('lgraph'),d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*d||cv.height!==H*d){cv.width=W*d;cv.height=H*d;}
  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);if(trace.length<2)return;
- const tE=trace[trace.length-1][0],tS=tE-10000;g.beginPath();g.strokeStyle=COL.pri;g.lineWidth=2;
- trace.forEach(([t,l],i)=>{const x=(t-tS)/10000*W,y=H-4-l/255*(H-8);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();
- g.fillStyle=COL.dim;g.font='12px system-ui';g.fillText('brightness of the locked light, last 10 s',6,14);}
+ const tE=trace[trace.length-1][0],tS=tE-10000,top=8,bot=H-8;g.beginPath();g.strokeStyle=COL.pri;g.lineWidth=2;g.lineJoin='round';
+ trace.forEach(([t,l],i)=>{const x=(t-tS)/10000*W,y=bot-l/255*(bot-top);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();}
 // ----- decode a recorded video -----
 function loopFile(d){if(!fileMode)return;d.requestVideoFrameCallback((n,meta)=>{frame(meta.mediaTime*1000,d);loopFile(d);});}
 $('ldec').onclick=async()=>{const f=$('lfile').files[0],d=$('ldvid');
  if(!f){$('lmsg').textContent='Choose a video first (a recording of the flashing light).';return;}
  if(!d.requestVideoFrameCallback){$('lmsg').textContent='This browser cannot decode videos. Use Chrome.';return;}
- stopCam();fileMode=true;tracks=[];hist=[];trace=[];bl.fill(0);$('lout').textContent='';$('ldec').disabled=true;$('lmsg').textContent='Decoding video.';
+ stopCam();fileMode=true;tracks=[];hist=[];trace=[];bl.fill(0);resetSmart();$('lout').textContent='';$('ldec').disabled=true;$('lmsg').textContent='Decoding video.';
  d.src=URL.createObjectURL(f);d.muted=true;
- d.onended=()=>{if(fileMode)done(st==='rx'?'Failed: the video ended before a full message was read.':'Failed: no flashing light found. Start recording before pressing Send and keep the light in view.',false);};
+ d.onended=()=>{if(fileMode)done(tracks.length?'Failed: the video ended before a full message was read.':'Failed: no flashing light found. Start recording before pressing Send and keep the light in view.',false);};
  try{await d.play();loopFile(d);}catch(e){fileMode=false;$('ldec').disabled=false;$('lmsg').textContent='Could not play the video: '+e.message;}};
 })();
 
@@ -315,7 +351,7 @@ $('ldec').onclick=async()=>{const f=$('lfile').files[0],d=$('ldvid');
 (function(){
 function syncSeg(id,val){const sg=$(id);sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(val)));}
 const hints={screen:'The whole screen flashes. Works on every phone. Best at 10 to 30 cm.',torch:'The flashlight blinks. Brighter, so it reads from farther away and in daylight. Android Chrome only, rear camera. Slow speed is chosen for you.',both:'Screen and torch flash together for the strongest signal.'};
-function eta(){const n=new TextEncoder().encode($('ltext').value).length;const sy=2+8*(n+2);$('lcount').textContent=$('ltext').value.length+' / 40';$('leta').textContent=n?'About '+Math.ceil(sy*(+$('lspd').value)/1000+2)+' s to send':'';}
+let etaT=0;function eta(){const tx=$('ltext').value;$('lcount').textContent=tx.length+' / 500';clearTimeout(etaT);if(!tx.trim()){$('leta').textContent='';return;}etaT=setTimeout(async()=>{const bits=await encodeMsg(tx.trim()),sec=bits.length*(+$('lspd').value)/1000+2;$('leta').textContent='About '+(sec<90?Math.ceil(sec)+' s':(sec/60).toFixed(1)+' min')+' to send'+(sec>60?'. Keep both phones steady.':'');},200);}
 function pick(sel,seg,val,fire){$(sel).value=val;syncSeg(seg,val);if(fire)eta();}
 $('segm').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick('lmeth','segm',b.dataset.v);$('mhint').textContent=hints[b.dataset.v];if(b.dataset.v!=='screen')pick('lspd','segs','200');eta();LS.set('lm_meth',b.dataset.v);});
 $('segs').querySelectorAll('button').forEach(b=>b.onclick=()=>{pick('lspd','segs',b.dataset.v);eta();LS.set('lm_spd',b.dataset.v);});
@@ -327,9 +363,8 @@ $('segr').querySelectorAll('button').forEach(b=>b.onclick=()=>{syncSeg('segr',b.
 // settings
 function theme(v){document.documentElement.dataset.theme=v;syncSeg('segt',v);LS.set('lm_theme',v);setTimeout(()=>{const cs=getComputedStyle(document.documentElement);COL.pri=cs.getPropertyValue('--pri').trim()||COL.pri;COL.dim=cs.getPropertyValue('--dim').trim()||COL.dim;},50);}
 $('segt').querySelectorAll('button').forEach(b=>b.onclick=()=>theme(b.dataset.v));theme(LS.get('lm_theme','auto'));
+$('smart').checked=LS.get('lm_smart',true);$('smart').onchange=()=>LS.set('lm_smart',$('smart').checked);
 $('hap').checked=LS.get('lm_hap',true);$('hap').onchange=()=>{LS.set('lm_hap',$('hap').checked);buzz(30);};
-let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false;});
-$('inst').onclick=async()=>{if(dp){dp.prompt();dp=null;$('inst').hidden=true;}};
 const m0=LS.get('lm_meth','screen'),s0=LS.get('lm_spd','133');pick('lmeth','segm',m0);pick('lspd','segs',s0);$('mhint').textContent=hints[m0];eta();renderHist();setMsg('Press Start camera, then aim at the other phone.','Idle','');
 })();
 </script>

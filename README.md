@@ -4,34 +4,41 @@
 
 **Talk with light. No internet needed.**
 
-Lumecho is a free web app that sends short messages between two phones using light. One phone flashes its screen or torch, and the other phone's camera reads the flashes and shows the message. It runs in the browser, works offline after the first load, has no server and no account, and needs no extra hardware.
+Lumecho sends messages between two phones using light. One phone flashes its screen or torch, and the other phone's camera reads the flashes and shows the message. No internet, no data, no Bluetooth, no account.
 
-Live app: `https://YOURNAME.github.io/lumecho/` (replace YOURNAME with your GitHub username)
+**Use it on the web or as an app:**
+
+- **Web:** open https://pratimdas7.github.io/Lumecho/ in Chrome.
+- **App:** install it from Chrome (menu, then **Install app**) for its own icon, full screen and offline use, or build the Android APK (see below).
+
+It works fully offline after the first load.
 
 ## How it works
 
-1. Type a short message (up to 40 letters), or tap a quick message like "Need help".
-2. The app turns it into 1s and 0s and adds a start signal, a length and a check code.
+1. Type a message (up to 500 letters) or tap a quick message like "Need help".
+2. The app turns it into 1s and 0s. Long messages are packed smaller first, so they send faster.
 3. The screen, the torch, or both flash: bright is 1, dark is 0.
-4. The other phone's camera watches the whole view and finds the flashing light by itself. Other lights, like lamps or blinking LEDs, are followed in parallel and ignored if they do not form a valid message.
-5. Letters appear live as they arrive. The check code (CRC-8) confirms nothing was damaged.
-6. **Decode video** reads a video you recorded earlier and finds the speed by itself.
+4. The other phone's camera watches the whole view and finds the flashing light by itself.
+5. A smart filter, which runs on the phone with no internet, ignores other lights, glow, reflections and video on a screen. It follows several lights at once and keeps the one that forms a valid message.
+6. Letters appear live as they arrive. A CRC-16 check proves nothing was damaged.
+7. **Recorded video** mode decodes a video you recorded earlier and finds the speed by itself.
 
 ## Features
 
-- Send with screen, torch, or both, at Slow, Normal or Fast speed.
-- Live reading with automatic light finding, a signal meter, a live brightness graph and the received bits.
-- Camera exposure lock where the phone allows it, so brightness changes do not confuse the reader.
-- Stops at once when you leave the app, with a Stop button in torch mode and tap-to-stop in screen mode.
+- Live camera reading and recorded-video reading, switched at the top of the Receive tab.
+- Send with screen, torch, or both, at Slow, Normal or Fast speed, with a time estimate.
+- Exposure control: lock exposure, adjust it with a slider where the phone allows it, and a software brightness correction where it does not.
+- Signal meter, live brightness graph, live text and bits while receiving.
+- Stops at once when you leave the app. Stop button in torch mode, tap-to-stop in screen mode.
 - Message history on the phone only, copy button, light and dark themes, vibration feedback.
-- Installable as an app, and fully offline after the first load.
+- Works offline.
 
 ## Install as an app
 
-- **Easiest:** open the live link in Chrome on Android and tap the menu, then **Install app** (or use the Install button in Settings). It gets its own icon, opens full screen and works offline.
-- **Android APK:** this repository includes a GitHub Actions workflow (`.github/workflows/android.yml`). Open the **Actions** tab, run **Build Android app**, then download the `Lumecho-apk` file from the finished run. Install it on an Android phone (allow "install unknown apps" when asked). The camera and screen sending work. Torch sending may not work inside an APK, so use the installed web app for the torch.
+- **Installed web app:** open the link above in Chrome on Android, tap the menu, then **Install app**.
+- **Android APK:** this repository has a GitHub Actions workflow (`.github/workflows/android.yml`). Open the **Actions** tab, run **Build Android app**, then download the `Lumecho-apk` file from the finished run and install it (allow "install unknown apps" when asked). The camera and screen sending work. Torch sending may not work inside an APK, so use the installed web app for the torch.
 
-## Message format
+## Message format (version 2)
 
 Any device that follows this format can send a message the app can decode.
 
@@ -40,13 +47,14 @@ Any device that follows this format can send a message the app can decode.
 | Symbols | Bright = 1, dark = 0. One symbol lasts 100, 133 or 200 ms |
 | Before sending | Dark for about 2 seconds |
 | Start | Symbol 1 (bright), then symbol 0 (dark) |
-| Length | 1 byte: number of message bytes (0 to 60) |
-| Message | Text bytes in UTF-8, most significant bit first |
-| Check | 1 byte CRC-8 (polynomial 0x07, start value 0) over the message bytes |
+| Flags | 1 byte. High 4 bits = version (2). Lowest bit = 1 if the message is packed with deflate |
+| Length | 2 bytes: number of payload bytes (0 to 3100) |
+| Payload | The message bytes (UTF-8 text, or the packed bytes) |
+| Check | 2 bytes CRC-16 (CCITT, polynomial 0x1021, start 0xFFFF) over flags, length and payload |
 
 ## Limits
 
-- Speed is about 5 to 10 bits per second, so it is for short messages, not files.
+- Speed is about 5 to 10 bits per second. A short message takes seconds. A 500-letter message takes about 2 to 9 minutes, depending on the speed and how well the text packs. Keep both phones steady.
 - The phones must see each other. The torch reaches farther than the screen.
 - Torch sending works only in Android Chrome with a rear camera.
 - Phones switch off the camera and torch when an app is in the background, so light stops when you leave the app.
