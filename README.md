@@ -26,9 +26,9 @@ It works fully offline after the first load.
 ## Features
 
 - Live camera reading and recorded-video reading, switched at the top of the Receive tab.
-- Send with screen, torch, or both, at Slow, Normal or Fast speed, with a time estimate.
+- Send with screen, torch, or both, at Slow, Normal or Fast speed. Before sending it shows how many flashes it needs and how long it takes, then a 2-second countdown. While sending it shows the flash number and the time left, and afterwards a summary.
 - Exposure control: lock exposure, adjust it with a slider where the phone allows it, and a software brightness correction where it does not.
-- Signal meter, live brightness graph, live text and bits while receiving.
+- Signal meter, live brightness graph, and the text appearing live while receiving, with the number of flashes read and the time left. Long packed messages also appear live. A summary shows how many flashes were read and how long it took.
 - Stops at once when you leave the app. Stop button in torch mode, tap-to-stop in screen mode.
 - Message history on the phone only, copy button, light and dark themes, vibration feedback.
 - Works offline.
