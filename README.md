@@ -21,7 +21,7 @@ It works fully offline after the first load.
 4. The other phone's camera watches the whole view and finds the flashing light by itself.
 5. A smart filter, which runs on the phone with no internet, ignores other lights, glow, reflections and video on a screen. It follows several lights at once and keeps the one that forms a valid message.
 6. Letters appear live as they arrive. A CRC-16 check proves nothing was damaged.
-7. **Recorded video** mode decodes a video you recorded earlier and finds the speed by itself.
+7. The speed is found automatically, in live mode and in recorded-video mode, so the two phones do not need the same speed setting.
 
 ## Features
 

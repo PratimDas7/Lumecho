@@ -102,7 +102,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div class="meta"><span id="lcount">0 / 500</span><span id="leta"></span></div>
 <div class="chips"><button class="qchip">Need help</button><button class="qchip">I am safe</button><button class="qchip">Come here</button><button class="qchip">Yes</button><button class="qchip">No</button></div></div>
 <div class="card"><div class="lab">Send with</div><div class="seg" id="segm"><button data-v="screen" class="on">Screen</button><button data-v="torch">Torch</button><button data-v="both">Both</button></div><div class="hint" id="mhint"></div>
-<div class="lab" style="margin-top:16px">Speed</div><div class="seg" id="segs"><button data-v="200">Slow</button><button data-v="133" class="on">Normal</button><button data-v="100">Fast</button></div><div class="hint">For live receiving, use the same speed on both phones. Slow is the most reliable.</div></div>
+<div class="lab" style="margin-top:16px">Speed</div><div class="seg" id="segs"><button data-v="200">Slow</button><button data-v="133" class="on">Normal</button><button data-v="100">Fast</button></div><div class="hint">The other phone finds the speed by itself, so the phones do not need to match. Slow is the most reliable.</div></div>
 <button class="btn f w big" id="lsend">Send message</button><div id="lsendmsg" class="note">After you tap Send there is a 2 second countdown, then the flashes start. The screen shows the flash count and time left.</div>
 <select id="lmeth" hidden><option value="screen">s</option><option value="torch">t</option><option value="both">b</option></select><select id="lspd" hidden><option value="200">200</option><option value="133" selected>133</option><option value="100">100</option></select>
 </section>
@@ -112,7 +112,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 <div class="meter" title="Signal"><i id="lmeter"></i></div><div class="note" style="margin-top:0">Signal strength</div>
 <div class="row"><button class="btn f" id="lstart">Start camera</button><div class="seg" id="segc" style="flex:1;min-width:150px"><button data-v="environment" class="on">Rear</button><button data-v="user">Front</button></div></div>
 <select id="lface" hidden><option value="environment">r</option><option value="user">f</option></select>
-<div class="note" id="lexp"></div><div class="note" id="lign"></div>
+<div class="note" id="lexp"></div><div class="note" id="lcam" style="margin-top:4px">Camera timer: starts when the camera starts.</div><div class="note" id="lign"></div>
 <div id="expbox" hidden><div class="set"><div>Lock exposure<div class="hint" style="margin:0">Stops the camera from changing brightness</div></div><label class="sw"><input type="checkbox" id="explock" checked><i></i></label></div><div class="lab" style="margin-top:6px">Exposure</div><input type="range" id="expsl" style="width:100%"></div></div>
 <div class="card" id="crec" hidden><div class="lab">Recorded video</div><input type="file" id="lfile" accept="video/*" aria-label="Video file"><div class="row"><button class="btn f w" id="ldec">Decode video</button></div>
 <div class="note">Record the other phone with any camera app. Start recording before pressing Send and keep the light in view. The speed is found automatically.</div><video id="ldvid" playsinline muted style="display:none"></video></div>
@@ -274,7 +274,7 @@ async function lockExposure(){
 $('expsl').oninput=()=>{if(!stream||!expCap)return;const adv={};adv[expCap.k]=+$('expsl').value;if(expCap.k==='exposureTime')adv.exposureMode='manual';stream.getVideoTracks()[0].applyConstraints({advanced:[adv]}).catch(()=>{});};
 $('explock').onchange=()=>{if(!stream)return;const on=$('explock').checked;stream.getVideoTracks()[0].applyConstraints({advanced:[{exposureMode:on?'manual':'continuous'}]}).catch(()=>{});$('lexp').textContent=on?'Exposure locked.':'Auto exposure is on. The smart filter corrects brightness changes in software.';};
 async function startCam(){
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:$('lface').value},width:{ideal:640},frameRate:{ideal:30}},audio:false});
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:$('lface').value},width:{ideal:640},frameRate:{ideal:60}},audio:false});
   const v=$('lvid');v.srcObject=stream;await v.play();keepAwake();camOn=true;camBase=null;fileMode=false;tracks=[];hist=[];trace=[];bl.fill(0);resetSmart();
   $('lstart').textContent='Stop camera';setMsg('Aim the camera at the other phone. It finds the light by itself.','Searching','');lockExposure();loop();
  }catch(e){$('lmsg').textContent='Camera error: '+e.message+' (use https and allow the camera)';}
@@ -287,7 +287,7 @@ function loop(){if(!camOn)return;const v=$('lvid'),cb=(n)=>{if(!camOn)return;fra
 function grid(vid){gcx.drawImage(vid,0,0,GW,GH);const d=gcx.getImageData(0,0,GW,GH).data,g=new Float32Array(GN);for(let i=0,j=0;i<GN;i++,j+=4)g[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2];return g;}
 function nb(g,c){const x=c%GW,y=(c/GW)|0;let s=0,n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&xx<GW&&yy>=0&&yy<GH){s+=g[yy*GW+xx];n++;}}return s/n;}
 function showRoi(c){const r=$('roi');r.hidden=false;r.style.left=((c%GW+.5)/GW*100)+'%';r.style.top=(((c/GW|0)+.5)/GH*100)+'%';}
-let pk={t:0,txt:'',busy:false};
+let pk={t:0,txt:'',busy:false},fdt=0,lastCam=0;
 let camBase=null,tracks=[],holdUntil=0,lastGm=0,gp=null,act=new Float32Array(GN),pend=null,ignored=0,anyOk=false;
 const smartOn=()=>$('smart').checked;
 const near=(a,b,r)=>Math.abs(a%GW-b%GW)<=r&&Math.abs((a/GW|0)-(b/GW|0))<=r;
@@ -300,11 +300,11 @@ function muddy(k,sp){const v0=symAt(k.S,k.t0,sp,0),v1=symAt(k.S,k.t0,sp,1);if(v0
 function resetSmart(){lastGm=0;gp=null;act.fill(0);pend=null;ignored=0;anyOk=false;$('lign').textContent='';}
 function medianGrid(g){const h=new Uint16Array(256);for(let i=0;i<GN;i++)h[Math.min(255,g[i]|0)]++;let c=0;for(let v=0;v<256;v++){c+=h[v];if(c>=GN/2)return v;}return 0;}
 // start pattern check: the first symbol is bright, the next three are dark (start 0, then two zero bits of the length)
-function pre(k,s){const sps=fileMode?[s,...[133,100,200].filter(x=>x!==s)]:[s];let unk=false;
+function pre(k,s){const sps=[s,...[133,100,200].filter(x=>x!==s)];let unk=false;
  for(const sp of sps){const v=[0,1,2,3].map(i=>symAt(k.S,k.t0,sp,i));if(v.some(x=>x==null)){unk=true;continue;}
   const w=v[0],mx=Math.max(v[1],v[2],v[3]),mn=Math.min(v[1],v[2],v[3]);if(w-mx>18&&(mx-mn)<.4*(w-mn))return true;}
  return unk?null:false;}
-function finish(d){tracks=[];$('lstat').textContent='Read '+d.i+' flashes in '+fmtT(d.i*d.s/1000)+'.';const sp=fileMode?'  ('+d.s+' ms speed)':'';bytesToText(d.payload,d.fl).then(t=>done(t+sp,true)).catch(()=>done('Failed: could not unpack the message.',false));}
+function finish(d){tracks=[];$('lstat').textContent='Read '+d.i+' flashes in '+fmtT(d.i*d.s/1000)+'. Speed found automatically: '+d.s+' ms per flash.';const sp='';bytesToText(d.payload,d.fl).then(t=>done(t+sp,true)).catch(()=>done('Failed: could not unpack the message.',false));}
 function frame(now,vid){
  if(!vid.videoWidth)return;
  const g=grid(vid),s=sym(),sm=smartOn(),gm=Math.max(1,medianGrid(g));let cand=(GH>>1)*GW+(GW>>1);
@@ -317,12 +317,12 @@ function frame(now,vid){
   $('lmeter').style.width=Math.min(100,cb/90*100)+'%';
   if(bi>=0){
    if(pend&&near(pend.c,bi,3))pend.n++;else{const rg=ringCells(bi,9,12);let rr=0;for(const i of rg)if(g[i]-low[i]>45)rr++;const small=sm&&rg.length>=12&&rr<rg.length*.5;pend={c:bi,n:1,t0:(prevT+now)/2,ring:rg,norm:small,first:[now,0]};pend.first[1]=small?nb(g,bi)-surround(g,rg)+60:nb(g,bi);}
-   if(pend.n>=2&&tracks.length<6&&hist.length>30){const k={lc:bi,t0:pend.t0,ring:pend.ring,norm:pend.norm,ok:!sm,S:[pend.first]};k.S.push([now,valAt(g,k)]);k.decs=(fileMode?[s,...[133,100,200].filter(x=>x!==s)]:[s]).map(sp=>new Dec(k.t0,sp));for(const x of k.S)for(const d of k.decs)d.push(x[0],x[1]);tracks.push(k);pend=null;}
+   if(pend.n>=2&&tracks.length<6&&hist.length>30){const k={lc:bi,t0:pend.t0,ring:pend.ring,norm:pend.norm,ok:!sm,S:[pend.first]};k.S.push([now,valAt(g,k)]);k.decs=[s,...[133,100,200].filter(x=>x!==s)].map(sp=>new Dec(k.t0,sp));for(const x of k.S)for(const d of k.decs)d.push(x[0],x[1]);tracks.push(k);pend=null;}
   }else pend=null;
  }
  let lead=null,leadN=-1,leadP=null;
  for(let ti=tracks.length-1;ti>=0;ti--){
-  const k=tracks[ti],v0=valAt(g,k);if(k.S[k.S.length-1][0]!==now){if(k.S.length<450)k.S.push([now,v0]);for(const d of k.decs)d.push(now,v0);}
+  const k=tracks[ti],v0=valAt(g,k);if(k.S[k.S.length-1][0]!==now){if(k.S.length<900)k.S.push([now,v0]);for(const d of k.decs)d.push(now,v0);}
   if(!k.ok){const pr=pre(k,s);
    if(pr===true){k.ok=true;if(!anyOk){anyOk=true;buzz(20);}}
    else{if(pr===false||now-k.t0>3000){for(let i=0;i<GN;i++)if(near(k.lc,i,6))bl[i]=now+2000;tracks.splice(ti,1);ignored++;$('lign').textContent='Smart filter ignored '+ignored+' other light'+(ignored>1?'s':'')+'.';}continue;}}
@@ -350,6 +350,7 @@ function frame(now,vid){
   trace.push([now,nb(g,cand)]);
  }
  if(gp){const sc=Math.min(2,Math.max(.5,(lastGm||gm)/gm));for(let i=0;i<GN;i++)act[i]=.9*act[i]+.1*Math.abs(g[i]*sc-gp[i]);}gp=g;lastGm=gm;
+ if(prevT&&now>prevT){const dt=now-prevT;if(dt<250){fdt=fdt?fdt*.96+dt*.04:dt;if(now-lastCam>500){lastCam=now;$('lcam').textContent='Camera timer: '+fdt.toFixed(1)+' ms per frame ('+(1000/fdt).toFixed(0)+' fps). The shortest flash it can read is about '+Math.round(fdt*2)+' ms.';}}}
  prevT=now;while(trace.length&&now-trace[0][0]>10000)trace.shift();drawGraph();
 }
 function done(text,good){pk.txt='';camBase=null;holdUntil=prevT+4000;tracks=[];anyOk=false;$('lign').textContent='';$('lmeter').style.width='0%';if(fileMode){fileMode=false;try{$('ldvid').pause();}catch(e){}$('ldec').disabled=false;}
